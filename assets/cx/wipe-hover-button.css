@@ -1,0 +1,10 @@
+/* Wipe Hover Button · cx-wipe-hover-button */
+.cx-wipe-hover-button { --cx-wh-fundo: #fff; --cx-wh-hover: #5eead4; --cx-wh-texto: #000; --cx-wh-dur: .4s;
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; padding: 18px 32px; border: 0; cursor: pointer;
+  background: var(--cx-wh-fundo); color: var(--cx-wh-texto); font: 600 14px/1 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.cx-wipe-hover-button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cx-wh-hover); transform: scaleX(0); transform-origin: right center;
+  transition: transform var(--cx-wh-dur) cubic-bezier(1, .2, 0, .8); }
+.cx-wipe-hover-button:hover::before, .cx-wipe-hover-button:focus-visible::before { transform: scaleX(1); transform-origin: left center; }
+.cx-wh-rotulo { position: relative; }
+.cx-wipe-hover-button:focus-visible { outline: 2px solid var(--cx-wh-hover); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cx-wipe-hover-button::before { transition: none; } }

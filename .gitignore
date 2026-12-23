@@ -1,0 +1,7 @@
+.vercel
+.env*
+# versoes antigas, fora de uso
+assets/arte/coroa3d/
+assets/arte/aneis*.webp
+assets/arte/olho.webp
+assets/arte/olho-r.webp
