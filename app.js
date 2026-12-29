@@ -104,7 +104,7 @@
   /* ---------- inscrição dos fãs, trancada num cadeado: a digital abre e revela o formulário. Vai para a planilha dele pelo endereço em KIT.inscricao
      (fonte/inscricao). Sem endereço, o bloco só aparece no computador da Lili ---------- */
   (function () {
-    var sc = $("#inscricao"), local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname); if (!K.inscricao && !local) return esconder("#inscricao");
+    var sc = $("#inscricao"), local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname); if (!K.inscricao && !K.inscricaoPrevia && !local) return esconder("#inscricao");
     var f = $(".lista", sc), chave = $(".cad-chave", sc), resp = $(".li-r", f), bt = $("button", f), ini = 0;
     function abrir() { if (ini) return; ini = Date.now(); chave.setAttribute("aria-expanded", "true"); chave.disabled = true; sc.classList.add("lendo"); setTimeout(function () { sc.classList.add("aberto"); setTimeout(function () { surge($("h3", f)); }, 500); }, pouco ? 0 : 850); setTimeout(function () { f.inert = false; if (!cel()) f.elements.nome.focus({ preventScroll: true }); }, pouco ? 0 : 2100); }
     chave.addEventListener("click", abrir);
@@ -113,7 +113,7 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault(); var d = f.elements, ruim = !d.nome.value.trim() ? [d.nome, "Escreva seu nome."] : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.value.trim()) ? [d.email, "Confira o e-mail."] : d.whatsapp.value.trim() && d.whatsapp.value.replace(/\D/g, "").length < 10 ? [d.whatsapp, "Confira o WhatsApp, com DDD."] : null;
       $$("input", f).forEach(function (i) { i.removeAttribute("aria-invalid"); }); if (ruim) { ruim[0].setAttribute("aria-invalid", "true"); ruim[0].focus(); return diz(ruim[1], 1); }
-      if (!K.inscricao) return diz("Prévia: o formulário funciona, falta ligar na planilha."); bt.disabled = true; diz("Enviando...");
+      if (!K.inscricao) return diz("As inscrições abrem em breve. Seus dados não foram enviados."); bt.disabled = true; diz("Enviando...");
       /* texto simples de propósito: o Google não aceita a consulta prévia que o navegador faria com JSON */
       fetch(K.inscricao, { method: "POST", body: JSON.stringify({ nome: d.nome.value.trim(), email: d.email.value.trim(), whatsapp: d.whatsapp.value.trim(), site: d.site.value, ms: Date.now() - ini }) }).then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw 0; f.classList.add("foi"); diz("Pronto, você está na lista."); }).catch(function () { diz("Não deu para enviar agora. Tente de novo em instantes.", 1); }).then(function () { bt.disabled = false; });
     });

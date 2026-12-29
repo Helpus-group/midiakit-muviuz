@@ -6,6 +6,8 @@ window.KIT = {
   release: "Müviuz é DJ, produtor e cantor de São Paulo, com um repertório de pop house e dance-pop. Faz música para a pista cantar junto e dançar de olho fechado, com brasilidade aparecendo como memória quando a noite pede.\n\nEm 2026, levou o som a festas e eventos corporativos na capital paulista e foi homenageado no Prêmio Rolês LGBT, na categoria Melhor DJ LGBT+ de São Paulo.",
   /* endereço do app da web que grava na planilha dele (ver fonte/inscricao). Vazio = o formulário não aparece no site */
   inscricao: "",
+  /* true = o bloco aparece mesmo sem o endereço acima, só para ver; o envio avisa que ainda não abriu e nada é gravado */
+  inscricaoPrevia: true,
   /* tipo do CD: 0 = teia, 1 = cristais, 2 = galáxia */
   discos: [
     { cd: 1, capa: "capa1", titulo: "Home Sessions Vol. 1: Drive and Mix", info: "Set completo · 35 min", onde: "YouTube", link: "https://youtu.be/Vwgo2cLHvr0", player: "https://www.youtube-nocookie.com/embed/Vwgo2cLHvr0?autoplay=1&rel=0" },
