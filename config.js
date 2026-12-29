@@ -1,12 +1,24 @@
-/* Müviuz · o que muda com o tempo fica aqui */
+/* Müviuz · o que muda com o tempo fica aqui.
+   Lista vazia ([]) ou texto vazio ("") esconde o bloco inteiro e o link dele no menu: discos, casas, arcanos, cartas (galeria), video e redes. */
 window.KIT = {
   email: "contatomuviuz@gmail.com",
+  /* texto completo do botão "Copiar release" (na página ele é mais curto, para não repetir a abertura) */
+  release: "Müviuz é DJ, produtor e cantor de São Paulo, com um repertório de pop house e dance-pop. Faz música para a pista cantar junto e dançar de olho fechado, com brasilidade aparecendo como memória quando a noite pede.\n\nEm 2026, levou o som a festas e eventos corporativos na capital paulista e foi homenageado no Prêmio Rolês LGBT, na categoria Melhor DJ LGBT+ de São Paulo.",
+  /* endereço do app da web que grava na planilha dele (ver fonte/inscricao). Vazio = o formulário não aparece no site */
+  inscricao: "",
   /* tipo do CD: 0 = teia, 1 = cristais, 2 = galáxia */
   discos: [
     { cd: 1, capa: "capa1", titulo: "Home Sessions Vol. 1: Drive and Mix", info: "Set completo · 35 min", onde: "YouTube", link: "https://youtu.be/Vwgo2cLHvr0", player: "https://www.youtube-nocookie.com/embed/Vwgo2cLHvr0?autoplay=1&rel=0" },
-    { cd: 0, capa: "capa2", titulo: "Passivona", info: "Faixa autoral · conteúdo explícito", onde: "Spotify", link: "https://open.spotify.com/track/7MHxVLGyMMHu3jpiYYqyle", player: "https://open.spotify.com/embed/track/7MHxVLGyMMHu3jpiYYqyle?theme=0", destaque: true },
     { cd: 2, capa: "capa3", titulo: "Set Brunch Latino", info: "Set completo · 54 min", onde: "YouTube", link: "https://youtu.be/M2XZsNYvPCw", player: "https://www.youtube-nocookie.com/embed/M2XZsNYvPCw?autoplay=1&rel=0" }
   ],
+  /* bloco "Tire sua carta". disco = posição na lista de cima (0 é o primeiro) e abre o player; sem disco, usa o link */
+  arcanos: [
+    { arte: "lua", numero: "XVIII", nome: "A Lua", titulo: "Home Sessions Vol. 1", frase: "Para dirigir de noite, sem pressa de chegar.", disco: 0, botao: "Ouvir o set" },
+    { arte: "estrela", numero: "XVII", nome: "A Estrela", titulo: "O que vem por aí", frase: "Os próximos sets já estão no céu.", link: "#proximos", botao: "Ver próximos sets" },
+    { arte: "sol", numero: "XIX", nome: "O Sol", titulo: "Set Brunch Latino", frase: "Para a festa que começa de dia.", disco: 1, botao: "Ouvir o set" }
+  ],
+  /* vídeo do "Ao vivo". somVideo: true mostra o botão "Ligar o som" (desligado até chegar a edição com música pop) */
+  video: "assets/videos/ao-vivo.mp4", capaVideo: "assets/videos/ao-vivo.jpg", somVideo: false,
   /* perfis que aparecem no fim do bloco Música */
   casas: [
     { nome: "YouTube", user: "@Muviuz", url: "https://www.youtube.com/@Muviuz" },

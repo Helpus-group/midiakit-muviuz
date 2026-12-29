@@ -84,7 +84,7 @@
 
   /* padrões dos fundos brancos: contorno fino + miolo em dithering de Bayer com bolinhas (ref BayerDithering do Framer),
      janela com o desenho cheio (ref 16), nuvens de pontos, onda no clique, cor que troca. I = distâncias geradas por padroes.py */
-  var padrao = programa(V, BASE + "uniform sampler2D I;uniform float S,A,N,E,Y0,H0;uniform vec4 J,Z1,Z2;uniform vec3 C1,C2;uniform vec2 M;" +
+  var padrao = programa(V, BASE + "uniform sampler2D I;uniform float S,A,N,E,Y0,H0,F,K;uniform vec4 J,Z1,Z2;uniform vec3 C1,C2;uniform vec2 M;" +
     "vec3 tom(float t){t=fract(t)*4.;vec3 a=vec3(.827,.071,.169),b=vec3(.541,.122,.659),c=vec3(.408,.133,.839),d=vec3(.114,.306,.886);float f=smoothstep(.15,.85,fract(t));return t<1.?mix(a,b,f):t<2.?mix(b,c,f):t<3.?mix(c,d,f):mix(d,a,f);}" +
     "vec3 dist(vec2 u){float y=u.y/A;return y>1.?vec3(-1.):texture2D(I,vec2(u.x,y)).rgb*2.-1.;}" +
     "float livre(vec2 u,vec4 z){if(z.z<=0.)return 1.;vec2 d=abs(u-z.xy-z.zw*.5)-z.zw*.5;return smoothstep(.0,.045*E,length(max(d,0.)));}" +
@@ -95,9 +95,11 @@
     "float m=.5*exp(-sq(distance(cu,M)/(.09*E)));float d=smoothstep(-.75,.55,t.r)*(.34+.75*smoothstep(.28,.72,nz)+m);d=max(d,smoothstep(-.6,.6,t.b)*(.04+.5*smoothstep(.42,.78,nz)+m));" +
     "float nu=n2(cu*3.2/E+vec2(-T*.05,T*.04))*.55+n2(cu*7.5/E+T*.06)*.45;d=max(d,(nu-.60)*2.3*N+m*.25*N);d=max(d,max(anel(cu,C1),anel(cu,C2)));" +
     "if(jan<0.)d=smoothstep(-.35,.35,t.g)*(.72+.5*nz);else d*=z;" +
+    /* figuras (fonte/figuras.py): R = tom, G = distancia da linha, B = forca da linha */
+    "vec3 fg=l*.5+.5;if(F>.5){float to=t.r*.5+.5;d=to*(.84+.34*nz)+m*.45*step(.05,to);}" +
     "float on=step(by(ce)+.012,d),pt=on*(1.-smoothstep(.40,.52,length(f)));" +
     "float w=.010*R.x*(E>1.?1.2:1.),zf=livre(u,Z1)*livre(u,Z2),ja=J.z>0.?dentro(u,J):1.;float li=max(smoothstep(1.5,.5,abs(l.r)*w)*.85,smoothstep(1.3,.4,abs(l.b)*w)*.55)*zf*step(0.,ja);" +
-    "li=max(li,smoothstep(1.6,.6,abs(ja)*R.x));float al=max(pt,li)*.92;vec3 c=tom(u.x*.55/E+u.y*.32/E-T*.055+nz*.10);gl_FragColor=vec4(c*al,al);}");
+    "li=max(li,smoothstep(1.6,.6,abs(ja)*R.x));if(F>.5)li=smoothstep(1.7,.5,(1.-fg.g)*K)*fg.b*.88;float al=max(pt,li)*.92;vec3 c=tom(u.x*.55/E+u.y*.32/E-T*.055+nz*.10);if(F>1.5)c=min(mix(c,vec3(1.),.16)*1.12,vec3(1.));gl_FragColor=vec4(c*al,al);}");
 
   /* espectro de verdade, do vermelho ao violeta */
   var ESP = "vec3 esp(float t){vec3 c=vec3(1.,.10,.12)*exp(-sq((t-.06)/.15))+vec3(1.,.52,.10)*exp(-sq((t-.24)/.11))+vec3(.85,.95,.25)*exp(-sq((t-.38)/.09))*.7+vec3(.10,.95,.50)*exp(-sq((t-.51)/.11))*.8+vec3(.10,.55,1.)*exp(-sq((t-.68)/.13))+vec3(.36,.16,1.)*exp(-sq((t-.88)/.15));return c;}";
@@ -133,6 +135,21 @@
     "for(int i=0;i<110;i++){float r2=dot(p,p),r=sqrt(r2);mn=min(mn,r);if(r<1.02){caiu=1.;break;}if(r>D+6.)break;float h=clamp(r*.11,.045,.9);v+=-1.5*hh*p/(r2*r2*r)*h;vec3 q=p+v*h;if(p.y*q.y<0.){vec4 k=disco(mix(p,q,p.y/(p.y-q.y)));vz+=1.;c+=tr*k.rgb*(vz>2.5?.12:1.);tr*=1.-k.a*.8;}p=q;}" +
     "if(caiu<.5){vec3 w=normalize(v);vec2 a=vec2(atan(w.z,w.x)*22.,w.y*34.);vec2 i=floor(a),g=fract(a)-.5;float s=h2(i);c+=tr*GELO*step(.93,s)*smoothstep(.16,0.,length(g-(vec2(h1(s*91.),h1(s*37.))-.5)*.6))*(.4+.6*h1(s*7.));c+=tr*mix(SAFIRA,ROXO,.5+.5*uv.x*.6)*.05/(.35+dot(uv,uv));}" +
     "c=c/(1.+c*.35);c+=(h2(gl_FragCoord.xy+floor(T*12.))-.5)*.045;gl_FragColor=vec4(PRETO*(1.-caiu*.6)+max(c,-PRETO)*G,1.);}");
+  /* partículas: cada ponto sai de uma forma e chega na próxima. a/b = x,y,z + (cor*8000 + brilho*7000), em int16 */
+  var pontos = programa("precision highp float;attribute vec4 a,b,s;uniform float E,T,X,Z,B;uniform vec2 R;uniform mat3 GA,GB;uniform vec4 KA,KB;varying vec3 c;" +
+    "vec3 cor(float i){return i<.5?vec3(.95,.95,1.):i<1.5?vec3(.20,.42,1.):i<2.5?vec3(1.,.13,.27):vec3(.56,.27,1.);}" +
+    /* K: escala, som (a forma pulsa como onda), respira, sobe */
+    "vec3 lugar(vec4 q,mat3 G,vec4 K){vec3 p=q.xyz*2.04794;if(K.y>0.){float v=.62+.30*sin(p.x*3.1-T*2.6)+.22*sin(p.x*7.7+T*3.7)+.12*sin(p.x*19.-T*6.);p.y*=mix(1.,v*1.25,K.y);}if(K.z>0.)p*=1.+K.z*.035*sin(T*1.4-length(p.xy)*4.);p=G*p;p.y+=K.w;return p*K.x;}" +
+    "void main(){float e=clamp(E*1.7-s.x*.7,0.,1.);e=e*e*(3.-2.*e);float m=0.;vec3 p;if(E<=0.)p=lugar(a,GA,KA);else if(E>=1.)p=lugar(b,GB,KB);else{m=sin(e*3.14159);p=mix(lugar(a,GA,KA),lugar(b,GB,KB),e);" +
+    "float g=m*(.35+1.1*s.y),cg=cos(g),sg=sin(g);p.xy=mat2(cg,sg,-sg,cg)*p.xy;p+=m*(.06+.42*s.z*s.z)*vec3(sin(p.y*2.7+T*.6+s.y*6.3),sin(p.x*2.3-T*.5+s.w*6.3),sin(p.x*3.1+T*.7+s.z*6.3)*1.4);}p+=sin(T*vec3(.7,.6,.5)+s.yzw*6.283)*.0045;" +
+    "float k=3.4/max(.5,3.4-p.z);vec2 q=p.xy*k*vec2(R.y/R.x,1.)*.90;gl_Position=vec4(q,0.,1.);" +
+    "float gr=step(.994,s.w);gl_PointSize=X*(.75+.75*s.y+gr*1.8)*k;float wa=a.w*4.09587,wb=b.w*4.09587;vec3 co=mix(cor(floor(wa))*fract(wa),cor(floor(wb))*fract(wb),e)*1.143;" +
+    "c=co*B*(1.+gr*1.5+m*.25)*(.82+.18*sin(T*2.+s.z*40.))*clamp(k*k,.35,1.7);}",
+    "precision mediump float;varying vec3 c;void main(){vec2 d=gl_PointCoord-.5;gl_FragColor=vec4(c*smoothstep(.5,.18,length(d)),1.);}");
+  /* o clarão atrás das partículas: miolo e raios em cruz */
+  var clarao = programa(V, BASE + "uniform vec4 C;uniform vec3 D;uniform vec3 H;void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y/.90-C.xy;float r=length(u);vec3 c=H*C.z*(.030/(r*r+.030)*.55+.10*exp(-r*1.7));" +
+    "float br=.85+.15*sin(T*1.3);c+=mix(GELO,H,.45)*D.x*br*(.0035/(abs(u.y)+.0035)*exp(-abs(u.x)*D.y)+.0035/(abs(u.x)+.0035)*exp(-abs(u.y)*D.z));c+=(h2(gl_FragCoord.xy+floor(T*12.))-.5)*.028;gl_FragColor=vec4(PRETO+max(c,-PRETO),1.);}");
+
   function copiar(cv) { var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(off, 0, off.height - cv.height, cv.width, cv.height, 0, 0, cv.width, cv.height); }
   function abrir(cv) { if (off.width < cv.width) off.width = cv.width; if (off.height < cv.height) off.height = cv.height; gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
 
@@ -149,12 +166,22 @@
     padrao: function (cv, o) {
       /* so a faixa visivel (o.y0, o.h) e desenhada */
       abrir({ width: cv.width, height: o.h }); tela(padrao); var u = padrao.u; if (o.gl !== gl) { o.gl = gl; o.t = textura(o.img || { data: new Uint8Array([0, 0, 0, 255]), w: 1, h: 1 }, 3); } gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.uniform1i(u("I"), 3);
-      gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), o.T); gl.uniform1f(u("S"), o.S); gl.uniform1f(u("A"), o.img ? o.img.height / o.img.width : 1); gl.uniform1f(u("N"), o.N); gl.uniform1f(u("E"), o.E); gl.uniform2f(u("M"), o.m[0], o.m[1]);
+      gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), o.T); gl.uniform1f(u("S"), o.S); gl.uniform1f(u("A"), o.img ? o.img.height / o.img.width : 1); gl.uniform1f(u("N"), o.N); gl.uniform1f(u("F"), o.F || 0); gl.uniform1f(u("K"), o.img ? 8 * cv.width / o.img.width : 1); gl.uniform1f(u("E"), o.E); gl.uniform2f(u("M"), o.m[0], o.m[1]);
       gl.uniform4fv(u("J"), o.J); gl.uniform4fv(u("Z1"), o.Z[0] || [0, 0, 0, 0]); gl.uniform4fv(u("Z2"), o.Z[1] || [0, 0, 0, 0]); gl.uniform3fv(u("C1"), o.C[0]); gl.uniform3fv(u("C2"), o.C[1]); gl.uniform1f(u("Y0"), o.y0); gl.uniform1f(u("H0"), o.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       var x = cv.getContext("2d"); x.clearRect(0, o.y0, cv.width, o.h); x.drawImage(off, 0, off.height - o.h, cv.width, o.h, 0, o.y0, cv.width, o.h);
     },
     vidro: function (cv, o) { abrir(cv); tela(vidro); foto(o, vidro); var u = vidro.u; gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), o.T); gl.uniform1f(u("H"), o.x); gl.uniform3f(u("S"), o.S[0], o.S[1], o.S[2]); gl.uniform3f(u("F"), o.F[0], o.F[1], o.F[2]); gl.uniformMatrix3fv(u("G"), false, giro(o.g[0], o.g[1], o.g[2])); gl.uniform4f(u("Q"), o.Q[0], o.Q[1], o.Q[2], o.Q[3]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); copiar(cv); },
     buraco: function (cv, o) { abrir(cv); tela(buraco); var u = buraco.u; gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), o.T); gl.uniform1f(u("D"), o.D); gl.uniform1f(u("G"), o.G); gl.uniform2f(u("M"), o.m[0], o.m[1]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); copiar(cv); },
+    particulas: function (cv, o) {
+      if (o.gl !== gl) { o.gl = gl; o.bf = []; o.bs = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.bs); gl.bufferData(gl.ARRAY_BUFFER, o.sorte, gl.STATIC_DRAW); }
+      function bf(i) { if (!o.bf[i]) { o.bf[i] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.bf[i]); gl.bufferData(gl.ARRAY_BUFFER, o.formas[i], gl.STATIC_DRAW); } return o.bf[i]; }
+      abrir(cv); tela(clarao); var u = clarao.u; gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), o.T); gl.uniform4fv(u("C"), o.luz); gl.uniform3fv(u("D"), o.cruz); gl.uniform3fv(u("H"), o.cor); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      var p = pontos, ls = [["a", bf(o.i)], ["b", bf(o.j)], ["s", o.bs]].map(function (x, k) { var l = gl.getAttribLocation(p.p, x[0]); gl.bindBuffer(gl.ARRAY_BUFFER, x[1]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, k < 2 ? gl.SHORT : gl.UNSIGNED_BYTE, true, 0, 0); return l; });
+      gl.useProgram(p.p); u = p.u; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.uniform1f(u("E"), o.e); gl.uniform1f(u("T"), o.T); gl.uniform1f(u("X"), o.px); gl.uniform1f(u("B"), o.bri); gl.uniform2f(u("R"), cv.width, cv.height);
+      gl.uniformMatrix3fv(u("GA"), false, giro(o.ga[0], o.ga[1], o.ga[2])); gl.uniformMatrix3fv(u("GB"), false, giro(o.gb[0], o.gb[1], o.gb[2])); gl.uniform4fv(u("KA"), o.ka); gl.uniform4fv(u("KB"), o.kb);
+      gl.drawArrays(gl.POINTS, 0, o.n); gl.disable(gl.BLEND); ls.forEach(function (l) { gl.disableVertexAttribArray(l); }); copiar(cv);
+    },
     soltarTexto: function (tx) { if (tx && tx.t) tx.t.forEach(function (t) { gl.deleteTexture(t); }); },
     disco: function (cv, tipo, T, g, luz) {
       abrir(cv); tela(disco); var u = disco.u; gl.uniform2f(u("R"), cv.width, cv.height); gl.uniform1f(u("T"), T); gl.uniform1f(u("K"), tipo); gl.uniform2f(u("L"), luz[0], luz[1]); gl.uniformMatrix3fv(u("G"), false, giro(g[0], g[1], g[2])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); copiar(cv);
