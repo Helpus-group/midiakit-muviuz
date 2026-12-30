@@ -149,7 +149,7 @@ main>section:not(.hero),.rodape{z-index:1}
 .a2{width:70vw;right:-16vw;top:6vw}
 
 /* partículas: a forma muda com a rolagem */
-.formas{height:1120svh}
+.formas{height:310svh}
 .formas .preso{position:sticky;top:0;height:100svh;overflow:clip}
 .cv-formas{position:absolute;left:0;top:-14svh;width:100%;height:114svh}
 /* a logo fica embaixo, por cima das partículas: elas ocupam a tela toda e passam por trás */
@@ -374,7 +374,7 @@ main>section:not(.hero),.rodape{z-index:1}
   .bk-pe{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:30px;padding-bottom:80px}
   .bk-pe>*{grid-column:auto!important}
   .email{font-size:min(7.2vw,31px)}
-  .formas{height:900svh}.cv-formas{top:-4svh;height:104svh}.fo-logo{width:calc(100% - 28px);bottom:7svh}
+  .formas{height:270svh}.cv-formas{top:-4svh;height:104svh}.fo-logo{width:calc(100% - 28px);bottom:7svh}
   .h1{width:104vw;left:-50vw;bottom:36%}.h2{width:96vw;right:-46vw;bottom:44%}.ceu-tras{-webkit-mask-image:linear-gradient(#000 48%,transparent 61%);mask-image:linear-gradient(#000 48%,transparent 61%)}
   .t1{width:130vw;left:-70vw;top:14%}.t2{width:120vw;right:-66vw;top:44%}.t3{width:190vw;left:-50vw;bottom:-6vw}.t4{width:140vw;right:-60vw;bottom:-14vw}
   .taro-bloco{padding-bottom:250px}

@@ -120,27 +120,19 @@ function FORMAS(N, arq) {
   };
   function lim01(v) { return Math.max(0, Math.min(1, v)); }
   /* giro parado, quanto o giro acompanha o tempo, escala no computador e no celular, som, respira, sobe, clarão (x, y, força, cor), raios */
+  /* só três formas entram no site (30/12): meditando, corpo no campo e o toque. As outras funções ficam guardadas; mao.bin e perfil.bin estão em fonte/arte-sem-uso */
   F.cena = [
     { f: "poeira", g: [0, 0, 0], v: [0, 0, 0], k: [1, .6], l: [0, 0, 0], c: [.42, .42, .48], x: [0, 1, 1] },
-    { f: "galaxia", g: [-1.12, 0, .22], v: [0, 0, -.16], k: [1, .62], l: [0, 0, .40], c: [.42, .42, .48], x: [.25, .8, 9] },
-    { f: "minhoca", g: [.16, .72, 0], v: [0, 0, 0], k: [.76, .56], l: [0, 0, .22], c: [.42, .42, .48], x: [0, 1, 1] },
-    { f: "olho", g: [0, 0, 0], v: [0, 0, 0], k: [1, .62], resp: 1, l: [0, 0, .25], c: [.42, .42, .48], x: [.30, .9, 3.5] },
-    { f: "maos", g: [0, 0, 0], v: [0, 0, 0], k: [1, .50], l: [0, .60, .60], c: [.42, .42, .48], x: [.5, 1.6, 2] },
-    { f: "perfil", g: [0, 0, 0], v: [0, 0, 0], k: [1, .50], l: [-.085, .145, .55], c: [.42, .42, .48], x: [.5, .7, 5] },
     { f: "medita", g: [0, 0, 0], v: [0, .12, 0], k: [.96, .50], bal: 1, l: [0, .30, .28], c: [.42, .42, .48], x: [.18, 3, 1.4] },
-    { f: "triangulo", g: [0, 0, 0], v: [0, 0, 0], k: [1, .56], l: [0, -.50, .60], c: [.42, .42, .48], x: [.8, .9, 2.2] },
     { f: "corpo", g: [0, 0, 0], v: [0, .10, 0], k: [1, .72], bal: 1, l: [0, .30, .30], c: [.42, .42, .48], x: [.35, 2.4, 1.3] },
-    { f: "espiral", g: [0, 0, 0], v: [0, 0, 0], k: [1, .33], resp: 1, l: [.675, -.02, .16], c: [.42, .42, .48], x: [0, 1, 1] },
-    { f: "geometria", g: [.10, 0, 0], v: [0, .22, 0], k: [.94, .50], bal: 1, l: [0, 0, .16], c: [.42, .42, .48], x: [0, 1, 1] },
-    { f: "toque", g: [0, 0, 0], v: [0, 0, 0], k: [1.06, .46], l: [0, .16, .62], c: [.42, .42, .48], x: [.55, 3, .9] },
-    { f: "onda", g: [0, 0, 0], v: [0, 0, 0], k: [1.27, .66], som: 1, l: [0, 0, .20], c: [.42, .42, .48], x: [.55, .45, 6] }
+    { f: "toque", g: [0, 0, 0], v: [0, 0, 0], k: [1.06, .46], l: [0, .16, .62], c: [.42, .42, .48], x: [.55, 3, .9] }
   ];
   return F;
 }
 onmessage = function (e) {
   function bin(n) { return fetch("assets/formas/" + n + ".bin").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Int16Array(b); }); }
-  Promise.all(["corpo", "mao", "medita", "perfil", "toque"].map(bin)).then(function (a) {
-    var F = FORMAS(e.data, { corpo: a[0], mao: a[1], medita: a[2], perfil: a[3], toque: a[4] }); postMessage({ cenas: F.cena });
+  Promise.all(["corpo", "medita", "toque"].map(bin)).then(function (a) {
+    var F = FORMAS(e.data, { corpo: a[0], medita: a[1], toque: a[2] }); postMessage({ cenas: F.cena });
     F.cena.forEach(function (c, i) { var v = F[c.f](); postMessage({ i: i, v: v }, [v.buffer]); });
   }).catch(function () { postMessage({ erro: 1 }); });
 };
