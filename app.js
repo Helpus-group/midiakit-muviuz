@@ -194,9 +194,9 @@
     if (!mudou) return; var dc = Math.min(dpr, 1920 / cvC.clientWidth); var lw = cvC.clientWidth * dc | 0, lh = cvC.clientHeight * dc | 0, kc = cel() ? .8 : .66; cvC.width = lw * kc; cvC.height = lh * kc; // as letras ficam em camada propria, em resolucao cheia
     if (txt) L.soltarTexto(txt); var ps = $(".partes"); ps.textContent = ""; txt = new L.Texto($(cel() ? ".fr-m svg" : ".fr-d svg"), lw, lh, cel() ? .92 : .80, cel() ? .54 : .58); txt.partes.forEach(function (c) { ps.appendChild(c); });
   }
-  /* a coroa cabe inteira em cima e o queixo fica logo acima da logo, em qualquer tela */
+  /* os chifres cabem inteiros em cima e o queixo fica logo acima da logo, em qualquer tela */
   function medirVilao() {
-    var v = $(".vilao"), t = lgH.offsetTop, h = lgH.offsetHeight, q = t + h * (cel() ? .10 : .165), topo = cel() ? 44 : 26, k = Math.min((q - topo) / 1130, innerWidth * 1.06 / 1086); v.style.setProperty("--k", k.toFixed(4)); v.style.top = (q - 966 * k).toFixed(1) + "px";
+    var v = $(".vilao"), t = lgH.offsetTop, h = lgH.offsetHeight, q = t + h * (cel() ? .10 : .165), topo = cel() ? 96 : 40, k = Math.min((q - topo) / 1010, innerWidth * (cel() ? .80 : 1.06) / 1086); v.style.setProperty("--k", k.toFixed(4)); v.style.top = (q - 966 * k).toFixed(1) + "px";
   }
   /* o buraco negro roda em resolução cheia; só baixa se o aparelho não acompanhar */
   function medirBuraco() { var w = cvB.clientWidth, k = Math.min(dpr, (cel() ? 620 : 1920) / w) * qual; cvB.width = w * k | 0; cvB.height = cvB.clientHeight * k | 0; }
@@ -319,7 +319,7 @@ pads.forEach(function (o, i) {
   (function () {
     var e = $(".entrada"); if (pouco || location.hash.length > 1 || scrollY > innerHeight * .5) { e.remove(); return pronto(); }
     doc.body.classList.add("preso-entrada"); var il = window.ILUSAO({ onQuebra: function () { doc.body.classList.remove("preso-entrada"); setTimeout(pronto, 550); }, onFim: function () { } });
-    var lista = ["assets/fotos/anjo.webp", "assets/fotos/vilao-pb.webp", "assets/arte/coroa-mal.webp"], n = 0;
+    var lista = ["assets/fotos/anjo.webp", "assets/fotos/vilao-diabo.webp", "assets/arte/diabo-chifres.webp", "assets/arte/diabo-asa-e.webp", "assets/arte/diabo-asa-d.webp"], n = 0;
     lista.forEach(function (u) { img(u).then(function () { n++; il.carga(n / lista.length); }); }); setTimeout(function () { il.carga(1); }, 9000);
   })();
   function comeca() { medir(); versos(); requestAnimationFrame(laco); }
